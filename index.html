@@ -79,6 +79,13 @@ canvas{display:block;touch-action:none;overscroll-behavior:none}
   <div class="intro-footer">TOUCH TO BEGIN</div>
  </div>
 </div>
+<div id="runtimeError" style="display:none;position:fixed;z-index:9999;inset:0;background:#080d16;color:#fff;padding:28px 20px;font:14px/1.5 system-ui;overflow:auto;touch-action:auto"><h2 style="color:#ff5962">GAME ERROR</h2><p>The game stopped while starting. Copy the error below and send it back.</p><pre id="runtimeErrorText" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#172338;padding:14px;border-radius:8px"></pre></div>
+<script>
+(function(){function showError(message){var panel=document.getElementById('runtimeError');var out=document.getElementById('runtimeErrorText');if(panel&&out){out.textContent=String(message);panel.style.display='block';}}
+window.addEventListener('error',function(e){showError((e.message||'Unknown error')+'\n'+(e.filename||'')+':'+(e.lineno||''));});
+window.addEventListener('unhandledrejection',function(e){showError('Promise/import error: '+(e.reason&&e.reason.stack||e.reason||'Unknown rejection'));});
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -310,7 +317,7 @@ function enterGame(){
 document.getElementById('startBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();enterGame();});
 document.getElementById('start').addEventListener('click',e=>{if(e.target.id!=='startBtn')enterGame();});
 document.getElementById('startBtn').addEventListener('pointerup',e=>{e.preventDefault();enterGame();});
-function update(dt){
+function update(dt,now){
  attackCooldown=Math.max(0,attackCooldown-dt);smashCooldown=Math.max(0,smashCooldown-dt);toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0;
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();
  if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);
@@ -338,7 +345,7 @@ function update(dt){
  for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.life-=dt;d.v.y-=19*dt;d.mesh.position.addScaledVector(d.v,dt);d.mesh.rotation.x+=dt*2;d.mesh.rotation.z+=dt;if(d.mesh.position.y<-.5){d.mesh.position.y=-.5;d.v.multiplyScalar(.35);d.v.y=Math.abs(d.v.y)*.25;}if(d.life<=0){scene.remove(d.mesh);debris.splice(i,1);}}
  for(const e of enemies){if(!e.alive)continue;const to=hero.position.clone().sub(e.g.position);if(to.length()<25&&to.length()>3){to.y=0;to.normalize();e.g.position.addScaledVector(to,dt*2.5);e.g.lookAt(hero.position.x,e.g.position.y,hero.position.z);} }
 }
-let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.04);prev=now;if(started||window.__viltrumiteStarted===true){started=true;update(dt);}renderer.render(scene,camera);}requestAnimationFrame(loop);
+let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.04);prev=now;if(started||window.__viltrumiteStarted===true){started=true;update(dt,now);}renderer.render(scene,camera);}requestAnimationFrame(loop);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 updateHud();
 </script>
