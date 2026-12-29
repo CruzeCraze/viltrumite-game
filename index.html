@@ -31,9 +31,15 @@ canvas{display:block}
 .pad{position:absolute;bottom:24px;width:150px;height:150px;pointer-events:auto;touch-action:none}
 #stick{left:18px;border:1px solid #ffffff55;border-radius:50%;background:#0b142477}
 #nub{position:absolute;width:56px;height:56px;left:47px;top:47px;border-radius:50%;background:#ffffff55;border:1px solid #ffffff88}
-#actions{right:15px;width:190px;height:170px}
-.action{position:absolute;border:1px solid #ffffff66;background:#101a2acc;color:#fff;border-radius:50%;width:58px;height:58px;font-size:10px;font-weight:900;pointer-events:auto;touch-action:none}
-#punch{right:72px;bottom:5px;background:#a81e2cdd}#heavy{right:5px;bottom:68px}#boost{right:76px;bottom:112px}#smash{right:5px;bottom:5px}
+#actions{right:10px;width:222px;height:218px}
+.action{position:absolute;border:1px solid #ffffff77;background:#101a2add;color:#fff;border-radius:50%;width:60px;height:60px;font-size:9px;font-weight:1000;letter-spacing:.03em;pointer-events:auto;touch-action:none;box-shadow:0 4px 14px #0008}
+#punch{right:76px;bottom:4px;background:#a81e2cdd;width:66px;height:66px}
+#heavy{right:3px;bottom:76px;background:#713047}
+#boost{right:78px;bottom:148px;background:#155d83}
+#smash{right:3px;bottom:4px;background:#86501b}
+#flyup{right:148px;bottom:76px;background:#176b62}
+#flydown{right:148px;bottom:4px;background:#38445d}
+@media(max-width:420px){#actions{transform:scale(.88);transform-origin:bottom right;right:4px;bottom:12px}#stick{transform:scale(.9);transform-origin:bottom left;left:8px;bottom:16px}}
 @media(max-width:800px){#mobile{display:block}#hint{display:none}#stats{transform:scale(.82);transform-origin:top left;left:8px;top:58px}#brand{left:12px;top:12px;font-size:14px}#objective{top:10px;min-width:170px;padding:7px 10px}#objective b{font-size:10px}#objective div{font-size:9px} }
 </style>
 </head>
@@ -55,6 +61,7 @@ canvas{display:block}
  <div id="actions">
   <button class="action" id="punch">PUNCH</button><button class="action" id="heavy">HEAVY</button>
   <button class="action" id="boost">BOOST</button><button class="action" id="smash">SMASH</button>
+  <button class="action" id="flyup">FLY UP</button><button class="action" id="flydown">FLY DOWN</button>
  </div>
 </div>
 <div id="start"><div id="startCard">
@@ -199,6 +206,17 @@ document.getElementById('punch').addEventListener('pointerdown',e=>{e.preventDef
 document.getElementById('heavy').addEventListener('pointerdown',e=>{e.preventDefault();attack(true)});
 document.getElementById('smash').addEventListener('pointerdown',e=>{e.preventDefault();groundSmash()});
 document.getElementById('boost').addEventListener('pointerdown',e=>{e.preventDefault();doBoost()});
+function holdFlightButton(id,code){
+ const el=document.getElementById(id);
+ const down=e=>{e.preventDefault();keys[code]=true;};
+ const up=e=>{e.preventDefault();keys[code]=false;};
+ el.addEventListener('pointerdown',down);
+ el.addEventListener('pointerup',up);
+ el.addEventListener('pointercancel',up);
+ el.addEventListener('lostpointercapture',up);
+}
+holdFlightButton('flyup','Space');
+holdFlightButton('flydown','ControlLeft');
 document.getElementById('startBtn').onclick=()=>{document.getElementById('start').style.display='none';started=true;if(innerWidth>800)renderer.domElement.requestPointerLock();notify('WELCOME TO THE CITY');};
 function update(dt){
  attackCooldown=Math.max(0,attackCooldown-dt);smashCooldown=Math.max(0,smashCooldown-dt);toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0;
