@@ -84,14 +84,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x8dc5ed); scene.fog=new THREE.Fog(0x8dc5ed,260,900);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,1200);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
+catch(err){document.getElementById('start').style.display='grid';document.getElementById('startCard').innerHTML='<h1>3D GRAPHICS UNAVAILABLE</h1><p>Try opening this game in Safari with WebGL enabled.</p>';throw err;}
 renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.8)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.NoToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace; document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x526078,2.0));
 const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.position.set(-80,130,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
 
-const toon=(c)=>new THREE.MeshToonMaterial({color:c,gradientMap:toonGradient});
 const gradientData=new Uint8Array([35,35,35,255,95,95,95,255,160,160,160,255,235,235,235,255]);
 const toonGradient=new THREE.DataTexture(gradientData,4,1,THREE.RGBAFormat);toonGradient.minFilter=THREE.NearestFilter;toonGradient.magFilter=THREE.NearestFilter;toonGradient.generateMipmaps=false;toonGradient.needsUpdate=true;
+const toon=(c)=>new THREE.MeshToonMaterial({color:c,gradientMap:toonGradient});
 const mat=(c,r=.9,m=0)=>toon(c);
 const groundMat=mat(0x52734e); const ground=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
 const roadMat=mat(0x343944),lineMat=mat(0xe4dba8),windowMat=new THREE.MeshStandardMaterial({color:0x8bb8d1,roughness:.22,metalness:.35});
